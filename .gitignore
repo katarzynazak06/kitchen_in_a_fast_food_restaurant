@@ -53,3 +53,16 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# Programy wykonywalne
+/kierownik
+/dostawca
+/pracownik
+/obsluga
+
+# Pliki obiektowe
+*.o
+
+# Pliki tworzone przez symulację
+*.log
+magazyn.dat
