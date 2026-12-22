@@ -1,12 +1,14 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -std=gnu11 -g
+CFLAGS = -Wall -Wextra -std=gnu11 -g -Iinclude
 
 PROGRAMY = kierownik
+MODULY = src/bledy.c
+NAGLOWKI = include/bledy.h
 
 all: $(PROGRAMY)
 
-kierownik: src/kierownik.c
-	$(CC) $(CFLAGS) $< -o $@
+kierownik: src/kierownik.c $(MODULY) $(NAGLOWKI)
+	$(CC) $(CFLAGS) src/kierownik.c $(MODULY) -o $@
 
 clean:
 	rm -f $(PROGRAMY)

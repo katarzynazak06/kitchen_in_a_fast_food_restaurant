@@ -7,12 +7,25 @@ przyjmuje polecenia 1-4 i sprzata po zakonczeniu pracy
 #include <stdlib.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include "bledy.h"
 
-int main(void) {
-    pid_t moj_pid = getpid();
-    pid_t pid_rodzica = getppid();
+#define MIN_ARGUMENTOW 5
+#define MAX_ARGUMENTOW 8
 
-    printf("[KIEROWNIK] Start. PID=%d, PPID=%d\n", (int)moj_pid, (int)pid_rodzica);
+static void wypisz_uzycie(const char *nazwa) {
+    fprintf(stderr, "Użycie: %s P P1 P2 P3 [DOSTAWCY] [PRACOWNICY] [ZAMOWIENIA]\n", nazwa);
+}
+
+
+int main(int argc, char *argv[]) {
+    if (argc < MIN_ARGUMENTOW || argc > MAX_ARGUMENTOW) {
+        blad_danych("Niepoprawna liczba argumentow.");
+        wypisz_uzycie(argv[0]);
+        return EXIT_FAILURE;
+    }
+
+    printf("[KIEROWNIK] Start. PID=%d, PPID=%d\n", (int)getpid(), (int)getppid());
     printf("[KIEROWNIK] Koniec pracy.\n");
+
     return EXIT_SUCCESS;
 }
