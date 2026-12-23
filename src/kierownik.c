@@ -8,12 +8,13 @@ przyjmuje polecenia 1-4 i sprzata po zakonczeniu pracy
 #include <sys/types.h>
 #include <unistd.h>
 #include "bledy.h"
+#include "przepisy.h"
 
 #define MIN_ARGUMENTOW 5
 #define MAX_ARGUMENTOW 8
 
 static void wypisz_uzycie(const char *nazwa) {
-    fprintf(stderr, "Użycie: %s P P1 P2 P3 [DOSTAWCY] [PRACOWNICY] [ZAMOWIENIA]\n", nazwa);
+    fprintf(stderr, "Uzycie: %s P P1 P2 P3 [DOSTAWCY] [PRACOWNICY] [ZAMOWIENIA]\n", nazwa);
 }
 
 
@@ -25,6 +26,9 @@ int main(int argc, char *argv[]) {
     }
 
     printf("[KIEROWNIK] Start. PID=%d, PPID=%d\n", (int)getpid(), (int)getppid());
+    printf("[KIEROWNIK] Menu:\n");
+    wypisz_menu();
+    printf("[KIEROWNIK] Minimalna pojemnosc magazynu: %d\n", minimalna_pojemnosc());
     printf("[KIEROWNIK] Koniec pracy.\n");
 
     return EXIT_SUCCESS;

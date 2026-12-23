@@ -1,0 +1,15 @@
+//stale wspolne dla wszystkich programow
+#ifndef COMMON_H
+#define COMMON_H
+
+#define LICZBA_ZRODEL 4
+#define LICZBA_STANOWISK 3
+
+//NIE WIEM CZY TAK MOGE !!!!!!!!DOPYTAC KOGOS
+#define MAX_POJEMNOSC_MAGAZYNU 30000
+#define MAX_POJEMNIK 1000
+#define MAX_DOSTAWCOW_NA_ZRODLO 1000
+#define MAX_PRACOWNIKOW_NA_STANOWISKO 1000
+#define MAX_ZAMOWIEN 1000000
+
+#endif // COMMON_H
