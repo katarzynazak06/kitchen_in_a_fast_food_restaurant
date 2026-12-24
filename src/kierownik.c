@@ -7,28 +7,40 @@ przyjmuje polecenia 1-4 i sprzata po zakonczeniu pracy
 #include <stdlib.h>
 #include <sys/types.h>
 #include <unistd.h>
-#include "bledy.h"
 #include "przepisy.h"
+#include "walidacja.h"
 
-#define MIN_ARGUMENTOW 5
-#define MAX_ARGUMENTOW 8
-
-static void wypisz_uzycie(const char *nazwa) {
-    fprintf(stderr, "Uzycie: %s P P1 P2 P3 [DOSTAWCY] [PRACOWNICY] [ZAMOWIENIA]\n", nazwa);
+static void wypisz_konfiguracje(const Konfiguracja *konf){
+    printf("[KIEROWNIK] Magazyn: P=%d\n", konf->pojemnosc);
+    printf("[KIEROWNIK] Pojemniki: P1=%d, P2=%d, P3=%d\n",
+           konf->pojemniki[0], konf->pojemniki[1], konf->pojemniki[2]);
+    printf("[KIEROWNIK] Dostawcy na zrodlo: %d, pracownicy na stanowisko: %d\n",
+           konf->dostawcy, konf->pracownicy);
+    printf("[KIEROWNIK] Procesy razem: %d\n", liczba_procesow(konf));
+    if (konf->zamowienia == 0) {
+        printf("[KIEROWNIK] Zamowienia: bez limitu\n");
+    } else {
+        printf("[KIEROWNIK] Zamowienia: %d\n", konf->zamowienia);
+    }
 }
 
+int main(int argc, char *argv[])
+{
+    Konfiguracja konf;
 
-int main(int argc, char *argv[]) {
-    if (argc < MIN_ARGUMENTOW || argc > MAX_ARGUMENTOW) {
-        blad_danych("Niepoprawna liczba argumentow.");
-        wypisz_uzycie(argv[0]);
+    if (wczytaj_konfiguracje(argc, argv, &konf) == -1) {
+        return EXIT_FAILURE;
+    }
+    
+    if (sprawdz_limit_procesow(&konf) == -1) {
         return EXIT_FAILURE;
     }
 
-    printf("[KIEROWNIK] Start. PID=%d, PPID=%d\n", (int)getpid(), (int)getppid());
+    printf("[KIEROWNIK] Start. PID=%d, PPID=%d\n",
+           (int)getpid(), (int)getppid());
+    wypisz_konfiguracje(&konf);
     printf("[KIEROWNIK] Menu:\n");
     wypisz_menu();
-    printf("[KIEROWNIK] Minimalna pojemnosc magazynu: %d\n", minimalna_pojemnosc());
     printf("[KIEROWNIK] Koniec pracy.\n");
 
     return EXIT_SUCCESS;

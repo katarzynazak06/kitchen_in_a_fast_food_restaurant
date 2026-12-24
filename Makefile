@@ -2,8 +2,8 @@ CC = gcc
 CFLAGS = -Wall -Wextra -std=gnu11 -g -Iinclude
 
 PROGRAMY = kierownik
-MODULY = src/bledy.c src/przepisy.c
-NAGLOWKI = include/bledy.h include/common.h include/przepisy.h
+MODULY = src/bledy.c src/przepisy.c src/walidacja.c
+NAGLOWKI = include/bledy.h include/common.h include/przepisy.h include/walidacja.h
 
 all: $(PROGRAMY)
 
