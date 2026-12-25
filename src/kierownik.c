@@ -7,6 +7,7 @@ przyjmuje polecenia 1-4 i sprzata po zakonczeniu pracy
 #include <stdlib.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include "czas.h"
 #include "przepisy.h"
 #include "walidacja.h"
 
@@ -22,6 +23,7 @@ static void wypisz_konfiguracje(const Konfiguracja *konf){
     } else {
         printf("[KIEROWNIK] Zamowienia: %d\n", konf->zamowienia);
     }
+    printf("[KIEROWNIK] Opoznienia: %d%%, odbior dania: %d ms\n", pobierz_procent_czasu(), pobierz_czas_odbioru());
 }
 
 int main(int argc, char *argv[])
@@ -29,6 +31,10 @@ int main(int argc, char *argv[])
     Konfiguracja konf;
 
     if (wczytaj_konfiguracje(argc, argv, &konf) == -1) {
+        return EXIT_FAILURE;
+    }
+
+    if (wczytaj_czas() == -1) {
         return EXIT_FAILURE;
     }
     

@@ -16,5 +16,6 @@ int wczytaj_konfiguracje(int argc, char *argv[], Konfiguracja *konf);
 int sprawdz_limit_procesow(const Konfiguracja *konf);
 //liczba wszystkich proc. razewm z kierownikiem
 int liczba_procesow(const Konfiguracja *konf);
+int wczytaj_liczbe(const char *tekst, const char *nazwa, int min, int max, int *wynik);
 
 #endif // WALIDACJA_H

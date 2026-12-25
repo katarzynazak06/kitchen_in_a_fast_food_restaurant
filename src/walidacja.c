@@ -18,7 +18,7 @@ static void wypisz_uzycie(const char *nazwa) {
 }
 
 //tekst->liczbe z zakresu min-max
-static int wczytaj_liczbe(const char *tekst, const char *nazwa, int min, int max, int *wynik) {
+int wczytaj_liczbe(const char *tekst, const char *nazwa, int min, int max, int *wynik) {
     char komunikat[200];
     char *koniec;
     long liczba;
