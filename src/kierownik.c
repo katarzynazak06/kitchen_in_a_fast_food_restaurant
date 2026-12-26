@@ -8,8 +8,19 @@ przyjmuje polecenia 1-4 i sprzata po zakonczeniu pracy
 #include <sys/types.h>
 #include <unistd.h>
 #include "czas.h"
+#include "bledy.h"
+#include "ipc.h"
 #include "przepisy.h"
 #include "walidacja.h"
+
+static Pamiec *pamiec = NULL;
+
+//wywolywana automatycznie przez exit i return z main
+static void posprzataj(void) {
+    odlacz_pamiec(pamiec);
+    pamiec = NULL;
+    usun_pamiec();
+}
 
 static void wypisz_konfiguracje(const Konfiguracja *konf){
     printf("[KIEROWNIK] Magazyn: P=%d\n", konf->pojemnosc);
@@ -42,9 +53,19 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
+    //najpierw rejestr sprzątania, potem tworzenie zasobow
+    if (atexit(posprzataj) != 0) {
+        blad_danych("nie udalo sie zarejestrowac sprzatania");
+        return EXIT_FAILURE;
+    }
+
+    utworz_pamiec();
+    pamiec = dolacz_pamiec();
+    pamiec->konf = konf;
+
     printf("[KIEROWNIK] Start. PID=%d, PPID=%d\n",
            (int)getpid(), (int)getppid());
-    wypisz_konfiguracje(&konf);
+    wypisz_konfiguracje(&pamiec->konf);
     printf("[KIEROWNIK] Menu:\n");
     wypisz_menu();
     printf("[KIEROWNIK] Koniec pracy.\n");
