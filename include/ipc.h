@@ -23,4 +23,25 @@ void odlacz_pamiec(Pamiec *pamiec);
 //usuwa segment z systemu i wywoluje tylko kierownik
 void usun_pamiec(void);
 
+enum {
+    SEM_MAGAZYN = 0,
+    SEM_LOGI = 1,
+    SEM_MIEJSCE_ZRODLA = 2,
+    SEM_SKLADNIK = SEM_MIEJSCE_ZRODLA + LICZBA_ZRODEL,
+    SEM_POJEMNIK_WOLNE = SEM_SKLADNIK + LICZBA_SKLADNIKOW,
+    SEM_POJEMNIK_DANIA = SEM_POJEMNIK_WOLNE + LICZBA_STANOWISK,
+    LICZBA_SEMAFOROW = SEM_POJEMNIK_DANIA + LICZBA_STANOWISK
+};
+
+//tworzy i ustawia zbior semaforow i wywoluje tylko kierownik
+void utworz_semafory(const Konfiguracja *konf);
+void usun_semafory(void);
+//sekcja krytyczna i/o
+void zablokuj(int nr);
+void odblokuj(int nr);
+//czeka na zasob; 0 v -1 jak sygnal przerwie czekanie
+int opusc(int nr);
+//ile sztuk zasobu i budzi czekajace procesy
+void podnies(int nr, int ile);
+
 #endif

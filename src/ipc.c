@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/ipc.h>
+#include <sys/sem.h>
 #include <sys/shm.h>
 #include <sys/types.h>
 #include "bledy.h"
@@ -10,9 +11,17 @@
 
 #define SCIEZKA_KLUCZA "."
 #define PROJEKT_PAMIEC 'P'
+#define PROJEKT_SEMAFORY 'S'
 #define PRAWA_IPC 0600 //odczyt i zapis tylko dla wlasciciela
 
 static int id_pamieci = -1;//-1 = nie mamy segmentu
+static int id_semaforow = -1;
+
+union semun{
+    int val;
+    struct semid_ds *buf;
+    unsigned short *array;
+};
 
 static key_t utworz_klucz(int projekt) {
     key_t klucz = ftok(SCIEZKA_KLUCZA, projekt);
@@ -23,15 +32,20 @@ static key_t utworz_klucz(int projekt) {
     return klucz;
 }
 
+//wspolna obsluga nieudanego tworzenia zasobu ipc
+static void zakoncz_blad_tworzenia(const char *funkcja) {
+    blad_ostrzezenie(funkcja);
+    if (errno == EEXIST) {
+        blad_danych("symulacja juz dziala albo zostaly stare zasoby IPC (sprawdz: ipcs, usun: ipcrm -m ID lub ipcrm -s ID)");
+    }
+    exit(EXIT_FAILURE);
+}
+
 void utworz_pamiec(void) {
     //IPC_EXCL -blad jesli segment juz istnieje
     id_pamieci = shmget(utworz_klucz(PROJEKT_PAMIEC), sizeof(Pamiec), IPC_CREAT | IPC_EXCL | PRAWA_IPC);
     if (id_pamieci == -1) {
-        blad_ostrzezenie("shmget");
-        if (errno == EEXIST) {
-            blad_danych("symulacja juz dziala albo zostal stary segment (sprawdz: ipcs -m, usun: ipcrm -m ID)");
-        }
-        exit(EXIT_FAILURE);
+        zakoncz_blad_tworzenia("shmget");
     }
 }
 
@@ -57,4 +71,75 @@ void usun_pamiec(void) {
         blad_ostrzezenie("shmctl IPC_RMID");
     }
     id_pamieci = -1;
+}
+
+void utworz_semafory(const Konfiguracja *konf) {
+    unsigned short wartosci[LICZBA_SEMAFOROW] = {0};
+    union semun arg;
+    id_semaforow = semget(utworz_klucz(PROJEKT_SEMAFORY), LICZBA_SEMAFOROW, IPC_CREAT | IPC_EXCL | PRAWA_IPC);
+    if (id_semaforow == -1) {
+        zakoncz_blad_tworzenia("semget");
+    }
+
+    wartosci[SEM_MAGAZYN] = 1;
+    wartosci[SEM_LOGI] = 1;
+    for (int i = 0; i < LICZBA_STANOWISK; i++) {
+        wartosci[SEM_POJEMNIK_WOLNE + i] =
+            (unsigned short)konf->pojemniki[i];
+    }
+
+    arg.array = wartosci;
+    if (semctl(id_semaforow, 0, SETALL, arg) == -1) {
+        blad_krytyczny("semctl SETALL");
+    }
+}
+
+void usun_semafory(void) {
+    if (id_semaforow == -1) {
+        return;
+    }
+
+    if (semctl(id_semaforow, 0, IPC_RMID) == -1) {
+        blad_ostrzezenie("semctl IPC_RMID");
+    }
+    id_semaforow = -1;
+}
+
+//jedna operacja semaforowa i zwraca -1 tylko po przerwaniu sygnalem
+static int zmien_semafor(int nr, int zmiana, int flagi) {
+    struct sembuf operacja;
+    operacja.sem_num = (unsigned short)nr;
+    operacja.sem_op = (short)zmiana;
+    operacja.sem_flg = (short)flagi;
+    if (semop(id_semaforow, &operacja, 1) == -1) {
+        if (errno == EINTR) {
+            return -1;
+        }
+        blad_krytyczny("semop");
+    }
+    return 0;
+}
+
+//while nie busy waiting bo semop usypia proces a petla powtarza sie tylko po przerwaniu sygnalem
+//SEM_UNDO -gdy proces zginie w sekcji to system sam odda semafor
+void zablokuj(int nr) {
+    while (zmien_semafor(nr, -1, SEM_UNDO) == -1) {
+        //przerwane sygnalem - ponawiamy czekanie
+    }
+}
+
+void odblokuj(int nr) {
+    while (zmien_semafor(nr, 1, SEM_UNDO) == -1) {
+        //przerwane sygnalem - ponawiamy
+    }
+}
+
+int opusc(int nr) {
+    return zmien_semafor(nr, -1, 0);
+}
+
+void podnies(int nr, int ile) {
+    while (zmien_semafor(nr, ile, 0) == -1) {
+        //przerwane sygnalem - ponawiamy
+    }
 }
