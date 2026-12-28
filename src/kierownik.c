@@ -21,6 +21,7 @@ static void posprzataj(void) {
     pamiec = NULL;
     usun_pamiec();
     usun_semafory();
+    usun_kolejke();
 }
 
 static void wypisz_konfiguracje(const Konfiguracja *konf){
@@ -64,6 +65,7 @@ int main(int argc, char *argv[])
     pamiec = dolacz_pamiec();
     pamiec->konf = konf;
     utworz_semafory(&konf);
+    utworz_kolejke();
 
     printf("[KIEROWNIK] Start. PID=%d, PPID=%d\n",
            (int)getpid(), (int)getppid());

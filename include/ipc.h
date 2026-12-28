@@ -44,4 +44,19 @@ int opusc(int nr);
 //ile sztuk zasobu i budzi czekajace procesy
 void podnies(int nr, int ile);
 
+//zamowienie przesylane kolejka komunikatow
+typedef struct {
+    long typ;//nr stanowiska 1-3
+    int numer;//kolejny nr zamowienia
+    int danie;//wartosc z enum danie
+} Zamowienie;
+
+//tworzy i usuwa kolejke i wywoluje tylko kierownik
+void utworz_kolejke(void);
+void usun_kolejke(void);
+
+//0 v -1 jak sygnal przerwie czekanie
+int wyslij_zamowienie(const Zamowienie *zamowienie);
+int odbierz_zamowienie(int stanowisko, Zamowienie *zamowienie);
+
 #endif

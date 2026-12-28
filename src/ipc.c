@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/ipc.h>
+#include <sys/msg.h>
 #include <sys/sem.h>
 #include <sys/shm.h>
 #include <sys/types.h>
@@ -12,10 +13,13 @@
 #define SCIEZKA_KLUCZA "."
 #define PROJEKT_PAMIEC 'P'
 #define PROJEKT_SEMAFORY 'S'
+#define PROJEKT_KOLEJKA 'K'
+#define ROZMIAR_ZAMOWIENIA (sizeof(Zamowienie) - sizeof(long))
 #define PRAWA_IPC 0600 //odczyt i zapis tylko dla wlasciciela
 
 static int id_pamieci = -1;//-1 = nie mamy segmentu
 static int id_semaforow = -1;
+static int id_kolejki = -1;
 
 union semun{
     int val;
@@ -36,7 +40,7 @@ static key_t utworz_klucz(int projekt) {
 static void zakoncz_blad_tworzenia(const char *funkcja) {
     blad_ostrzezenie(funkcja);
     if (errno == EEXIST) {
-        blad_danych("symulacja juz dziala albo zostaly stare zasoby IPC (sprawdz: ipcs, usun: ipcrm -m ID lub ipcrm -s ID)");
+        blad_danych("symulacja juz dziala albo zostaly stare zasoby IPC (sprawdz: ipcs, usun: ipcrm -m ID, -s ID lub -q ID)");
     }
     exit(EXIT_FAILURE);
 }
@@ -142,4 +146,44 @@ void podnies(int nr, int ile) {
     while (zmien_semafor(nr, ile, 0) == -1) {
         //przerwane sygnalem - ponawiamy
     }
+}
+
+void utworz_kolejke(void) {
+    id_kolejki = msgget(utworz_klucz(PROJEKT_KOLEJKA), IPC_CREAT | IPC_EXCL | PRAWA_IPC);
+    if (id_kolejki == -1) {
+        zakoncz_blad_tworzenia("msgget");
+    }
+}
+
+void usun_kolejke(void) {
+    if (id_kolejki == -1) {
+        return;
+    }
+    if (msgctl(id_kolejki, IPC_RMID, NULL) == -1) {
+        blad_ostrzezenie("msgctl IPC_RMID");
+    }
+    id_kolejki = -1;
+}
+
+int wyslij_zamowienie(const Zamowienie *zamowienie) {
+    //0 -przy pelnej kolejce proces spi az zwolni sie miejsce
+    if (msgsnd(id_kolejki, zamowienie, ROZMIAR_ZAMOWIENIA, 0) == -1) {
+        if (errno == EINTR) {
+            return -1;
+        }
+        blad_krytyczny("msgsnd");
+    }
+    return 0;
+}
+
+int odbierz_zamowienie(int stanowisko, Zamowienie *zamowienie) {
+    //pobiera najstarsze zamowienie tylko dla podanego stanowiska
+    if (msgrcv(id_kolejki, zamowienie, ROZMIAR_ZAMOWIENIA,
+               stanowisko, 0) == -1) {
+        if (errno == EINTR) {
+            return -1;
+        }
+        blad_krytyczny("msgrcv");
+    }
+    return 0;
 }
