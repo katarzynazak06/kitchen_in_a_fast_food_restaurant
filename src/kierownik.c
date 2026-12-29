@@ -10,6 +10,7 @@ przyjmuje polecenia 1-4 i sprzata po zakonczeniu pracy
 #include "czas.h"
 #include "bledy.h"
 #include "ipc.h"
+#include "logi.h"
 #include "przepisy.h"
 #include "walidacja.h"
 
@@ -17,6 +18,7 @@ static Pamiec *pamiec = NULL;
 
 //wywolywana automatycznie przez exit i return z main
 static void posprzataj(void) {
+    zamknij_logi();
     odlacz_pamiec(pamiec);
     pamiec = NULL;
     usun_pamiec();
@@ -66,13 +68,14 @@ int main(int argc, char *argv[])
     pamiec->konf = konf;
     utworz_semafory(&konf);
     utworz_kolejke();
+    otworz_logi("KIEROWNIK", 1);
 
-    printf("[KIEROWNIK] Start. PID=%d, PPID=%d\n",
-           (int)getpid(), (int)getppid());
+    loguj_wazne("Start, PPID=%d", (int)getppid());
     wypisz_konfiguracje(&pamiec->konf);
     printf("[KIEROWNIK] Menu:\n");
     wypisz_menu();
-    printf("[KIEROWNIK] Koniec pracy.\n");
+    fflush(stdout);
+    loguj_wazne("Koniec pracy");
 
     return EXIT_SUCCESS;
 }
