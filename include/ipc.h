@@ -59,4 +59,7 @@ void usun_kolejke(void);
 int wyslij_zamowienie(const Zamowienie *zamowienie);
 int odbierz_zamowienie(int stanowisko, Zamowienie *zamowienie);
 
+//otwiera zasoby utworzone przez kierownik, dla potomnych
+void otworz_ipc(void);
+
 #endif

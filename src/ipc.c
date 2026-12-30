@@ -187,3 +187,19 @@ int odbierz_zamowienie(int stanowisko, Zamowienie *zamowienie) {
     }
     return 0;
 }
+
+void otworz_ipc(void) {
+    //bez IPC_CREAT zasoby musza juz istniec
+    id_pamieci = shmget(utworz_klucz(PROJEKT_PAMIEC), sizeof(Pamiec), 0);
+    if (id_pamieci == -1) {
+        blad_krytyczny("shmget (najpierw uruchom kierownika)");
+    }
+    id_semaforow = semget(utworz_klucz(PROJEKT_SEMAFORY), LICZBA_SEMAFOROW, 0);
+    if (id_semaforow == -1) {
+        blad_krytyczny("semget");
+    }
+    id_kolejki = msgget(utworz_klucz(PROJEKT_KOLEJKA), 0);
+    if (id_kolejki == -1) {
+        blad_krytyczny("msgget");
+    }
+}

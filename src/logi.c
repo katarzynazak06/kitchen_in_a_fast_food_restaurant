@@ -19,7 +19,7 @@ static int plik = -1; //-1 = log zamknięty
 static char nazwa[32];
 
 void otworz_logi(const char *kto, int wyczysc) {
-    int flagi = O_WRONLY | O_CREAT | O_APPEND;
+    int flagi = O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC;
     if (wyczysc) {
         flagi |= O_TRUNC;
     }

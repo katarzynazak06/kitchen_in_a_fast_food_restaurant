@@ -11,6 +11,7 @@ przyjmuje polecenia 1-4 i sprzata po zakonczeniu pracy
 #include "bledy.h"
 #include "ipc.h"
 #include "logi.h"
+#include "procesy.h"
 #include "przepisy.h"
 #include "walidacja.h"
 
@@ -75,6 +76,15 @@ int main(int argc, char *argv[])
     printf("[KIEROWNIK] Menu:\n");
     wypisz_menu();
     fflush(stdout);
+
+    if (uruchom_pule(&konf) == -1) {
+        loguj_wazne("Nie udalo sie uruchomic procesow, zamykam symulacje");
+        zakoncz_procesy();
+        czekaj_na_procesy();
+        return EXIT_FAILURE;
+    }
+    czekaj_na_procesy();
+
     loguj_wazne("Koniec pracy");
 
     return EXIT_SUCCESS;
