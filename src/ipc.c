@@ -9,6 +9,7 @@
 #include <sys/types.h>
 #include "bledy.h"
 #include "ipc.h"
+#include "magazyn.h"
 
 #define SCIEZKA_KLUCZA "."
 #define PROJEKT_PAMIEC 'P'
@@ -77,7 +78,7 @@ void usun_pamiec(void) {
     id_pamieci = -1;
 }
 
-void utworz_semafory(const Konfiguracja *konf) {
+void utworz_semafory(const Pamiec *pamiec) {
     unsigned short wartosci[LICZBA_SEMAFOROW] = {0};
     union semun arg;
     id_semaforow = semget(utworz_klucz(PROJEKT_SEMAFORY), LICZBA_SEMAFOROW, IPC_CREAT | IPC_EXCL | PRAWA_IPC);
@@ -87,9 +88,14 @@ void utworz_semafory(const Konfiguracja *konf) {
 
     wartosci[SEM_MAGAZYN] = 1;
     wartosci[SEM_LOGI] = 1;
+    for (int i = 0; i < LICZBA_ZRODEL; i++) {
+        wartosci[SEM_MIEJSCE_ZRODLA + i] = (unsigned short)wolne_miejsca_zrodla(pamiec, i + 1);
+    }
+    for (int i = 0; i < LICZBA_SKLADNIKOW; i++) {
+        wartosci[SEM_SKLADNIK + i] = (unsigned short)pamiec->sztuki[i];
+    }
     for (int i = 0; i < LICZBA_STANOWISK; i++) {
-        wartosci[SEM_POJEMNIK_WOLNE + i] =
-            (unsigned short)konf->pojemniki[i];
+        wartosci[SEM_POJEMNIK_WOLNE + i] = (unsigned short)pamiec->konf.pojemniki[i];
     }
 
     arg.array = wartosci;

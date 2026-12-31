@@ -2,7 +2,7 @@ CC = gcc
 CFLAGS = -Wall -Wextra -std=gnu11 -g -Iinclude
 
 PROGRAMY = kierownik dostawca pracownik obsluga
-MODULY = src/bledy.c src/czas.c src/ipc.c src/logi.c src/przepisy.c src/walidacja.c
+MODULY = src/bledy.c src/czas.c src/ipc.c src/logi.c src/magazyn.c src/przepisy.c src/walidacja.c
 NAGLOWKI = $(wildcard include/*.h)
 
 all: $(PROGRAMY)

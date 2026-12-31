@@ -6,6 +6,8 @@
 - Program `obsluga` jest dodany: losuje zamówienia i odbiera dania.
 - Polecenie_2 zamyka magazyn, więc kończą wszyscy, którzy z niego korzystają.
 - Liczba procesów jest stała, a zamówienia to komunikaty, nie procesy.
+- Każdy składnik ma stały limit miejsc w magazynie, a limity sumują się do P. 
+Zapobiega to zakleszczeniu po zapełnieniu magazynu jednym składnikiem.
 
 ## Napotkane problemy
 - Czas odbioru dań był skalowany razem z czasem kuchni, więc nie dało się

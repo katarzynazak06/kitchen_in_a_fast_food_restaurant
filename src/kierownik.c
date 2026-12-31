@@ -11,6 +11,7 @@ przyjmuje polecenia 1-4 i sprzata po zakonczeniu pracy
 #include "bledy.h"
 #include "ipc.h"
 #include "logi.h"
+#include "magazyn.h"
 #include "procesy.h"
 #include "przepisy.h"
 #include "walidacja.h"
@@ -67,7 +68,8 @@ int main(int argc, char *argv[])
     utworz_pamiec();
     pamiec = dolacz_pamiec();
     pamiec->konf = konf;
-    utworz_semafory(&konf);
+    ustaw_limity(pamiec);
+    utworz_semafory(pamiec);
     utworz_kolejke();
     otworz_logi("KIEROWNIK", 1);
 
@@ -75,6 +77,8 @@ int main(int argc, char *argv[])
     wypisz_konfiguracje(&pamiec->konf);
     printf("[KIEROWNIK] Menu:\n");
     wypisz_menu();
+    printf("[KIEROWNIK] Limity skladnikow w magazynie:\n");
+    wypisz_limity(pamiec);
     fflush(stdout);
 
     if (uruchom_pule(&konf) == -1) {

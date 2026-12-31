@@ -9,6 +9,7 @@
 //zawartosc pamieci dzielonej
 typedef struct {
     Konfiguracja konf;//po starcie tylko do odczytu
+    int limity[LICZBA_SKLADNIKOW];//max sztuk /stałe po starcie
     int sztuki[LICZBA_SKLADNIKOW];//sztuki w magazynie
     int zajete;//zajete jednostki magazynu /0-p
     int dania[LICZBA_STANOWISK];//gotowe dania w pojemnikach
@@ -34,7 +35,7 @@ enum {
 };
 
 //tworzy i ustawia zbior semaforow i wywoluje tylko kierownik
-void utworz_semafory(const Konfiguracja *konf);
+void utworz_semafory(const Pamiec *pamiec);
 void usun_semafory(void);
 //sekcja krytyczna i/o
 void zablokuj(int nr);
