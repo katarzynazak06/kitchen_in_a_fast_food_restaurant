@@ -11,6 +11,7 @@ typedef struct {
     Konfiguracja konf;//po starcie tylko do odczytu
     int limity[LICZBA_SKLADNIKOW];//max sztuk /stałe po starcie
     int sztuki[LICZBA_SKLADNIKOW];//sztuki w magazynie
+    int dostarczone[LICZBA_SKLADNIKOW];//liczniik do bilansu w testach
     int zajete;//zajete jednostki magazynu /0-p
     int dania[LICZBA_STANOWISK];//gotowe dania w pojemnikach
 } Pamiec;

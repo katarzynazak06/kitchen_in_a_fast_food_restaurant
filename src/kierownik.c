@@ -87,7 +87,13 @@ int main(int argc, char *argv[])
         czekaj_na_procesy();
         return EXIT_FAILURE;
     }
+    
+    //tymczasowo symulacja trwa 3s
+    czekaj_dokladnie_ms(3000);
+    zakoncz_procesy();
+
     czekaj_na_procesy();
+    loguj_stan(pamiec);
 
     loguj_wazne("Koniec pracy");
 
