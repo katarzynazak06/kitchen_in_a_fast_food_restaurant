@@ -89,3 +89,14 @@ for (int j = 0; j < 1000000; j++) {
     odblokuj(SEM_MAGAZYN);
 }
 ```
+
+### Pobieranie składników bez zakleszczenia
+Pracownik rezerwuje wszystkie składniki dania jedną operacją `semop`.
+
+| Polecenie (KUCHNIA_CZAS=0) | Zamówienia | Gotowe | Bilans | Zajętość |
+|---|---|---|---|---|
+| `./kierownik 100 5 5 5 5 5 2000` | 2000 | 2000 | poprawny | 1-100 z 100 |
+| `./kierownik 17 5 5 5 3 5 500` | 500 | 500 | poprawny | końcowa 17 z 17 |
+
+Wniosek: nawet przy jednej sztuce każdego składnika i 15 pracownikach
+nie doszło do zakleszczenia ani zgubienia składników.
