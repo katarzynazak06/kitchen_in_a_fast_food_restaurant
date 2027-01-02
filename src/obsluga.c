@@ -4,6 +4,7 @@
 #include "czas.h"
 #include "ipc.h"
 #include "logi.h"
+#include "przepisy.h"
 
 int main(void) {
     Pamiec *pamiec;
@@ -18,7 +19,17 @@ int main(void) {
     inicjuj_losowanie();
 
     loguj("Start, zamowienia do przyjecia: %d", pamiec->konf.zamowienia);
-    czekaj_ms(losuj(500, 1500));
+    //tymczasowy generator zamowien
+    int ile = pamiec->konf.zamowienia > 0 ? pamiec->konf.zamowienia : 30;
+    for (int i = 1; i <= ile; i++) {
+        Zamowienie zamowienie;
+        zamowienie.numer = i;
+        zamowienie.danie = losuj(0, LICZBA_DAN - 1);
+        zamowienie.typ = DANIA[zamowienie.danie].stanowisko;
+        while (wyslij_zamowienie(&zamowienie) == -1) {
+            //przerwane sygnalem - ponawiamy
+        }
+    }
     loguj("Koniec");
 
     zamknij_logi();

@@ -80,9 +80,34 @@ void przyjmij_dostawe(Pamiec *pamiec, int zrodlo) {
     podnies(SEM_SKLADNIK + skladnik, 1);
 }
 
-void loguj_stan(const Pamiec *pamiec) {
+void loguj_stan(const Pamiec *pamiec){
+    int niezgodne = 0;
     for (int i = 0; i < LICZBA_SKLADNIKOW; i++) {
-        loguj_wazne("Stan: %s %d/%d, dostarczono %d", SKLADNIKI[i].nazwa, pamiec->sztuki[i], pamiec->limity[i], pamiec->dostarczone[i]);
+        loguj_wazne("Stan: %s %d/%d, dostarczono %d, zuzyto %d", SKLADNIKI[i].nazwa, pamiec->sztuki[i],
+                    pamiec->limity[i], pamiec->dostarczone[i], pamiec->zuzyte[i]);
+        if (pamiec->dostarczone[i] - pamiec->zuzyte[i] != pamiec->sztuki[i]) {
+            niezgodne++;
+        }
     }
     loguj_wazne("Stan: magazyn %d/%d", pamiec->zajete, pamiec->konf.pojemnosc);
+    loguj_wazne("Bilans skladnikow: %s", niezgodne == 0 ? "poprawny" : "NIEZGODNY");
 }
+
+void wydaj_skladniki(Pamiec *pamiec, const Zamowienie *zamowienie) {
+    const OpisDania *danie = &DANIA[zamowienie->danie];
+    zablokuj(SEM_MAGAZYN);
+    for (int i = 0; i < LICZBA_SKLADNIKOW; i++) {
+        pamiec->sztuki[i] -= danie->sklad[i];
+        pamiec->zuzyte[i] += danie->sklad[i];
+        pamiec->zajete -= danie->sklad[i] * SKLADNIKI[i].rozmiar;
+    }
+    loguj("Pobrano skladniki: zamowienie %d, %s, magazyn %d/%d", zamowienie->numer, danie->nazwa, pamiec->zajete, pamiec->konf.pojemnosc);
+    odblokuj(SEM_MAGAZYN);
+    //zwolnilo sie miejsce wiec budzimy dostawcow tych skladnikow
+    for (int i = 0; i < LICZBA_SKLADNIKOW; i++) {
+        if (danie->sklad[i] > 0) {
+            podnies(SEM_MIEJSCE_ZRODLA + SKLADNIKI[i].zrodlo - 1, danie->sklad[i]);
+        }
+    }
+}
+

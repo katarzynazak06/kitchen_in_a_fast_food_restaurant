@@ -12,6 +12,7 @@ typedef struct {
     int limity[LICZBA_SKLADNIKOW];//max sztuk /stałe po starcie
     int sztuki[LICZBA_SKLADNIKOW];//sztuki w magazynie
     int dostarczone[LICZBA_SKLADNIKOW];//liczniik do bilansu w testach
+    int zuzyte[LICZBA_SKLADNIKOW];//liczniik do bilansu w testach
     int zajete;//zajete jednostki magazynu /0-p
     int dania[LICZBA_STANOWISK];//gotowe dania w pojemnikach
 } Pamiec;
@@ -63,5 +64,8 @@ int odbierz_zamowienie(int stanowisko, Zamowienie *zamowienie);
 
 //otwiera zasoby utworzone przez kierownik, dla potomnych
 void otworz_ipc(void);
+
+//rezerwuje naraz wszystkie skladniki dania albo zadnego (0 v 1 jesli przerwane sygnelem czekanie)
+int opusc_skladniki(const int *sklad);
 
 #endif

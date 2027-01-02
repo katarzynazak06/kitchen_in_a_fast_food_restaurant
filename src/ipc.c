@@ -209,3 +209,25 @@ void otworz_ipc(void) {
         blad_krytyczny("msgget");
     }
 }
+
+int opusc_skladniki(const int *sklad) {
+    struct sembuf operacje[LICZBA_SKLADNIKOW];
+    size_t ile = 0;
+    for (int i = 0; i < LICZBA_SKLADNIKOW; i++) {
+        if (sklad[i] > 0) {
+            operacje[ile].sem_num = (unsigned short)(SEM_SKLADNIK + i);
+            operacje[ile].sem_op = (short)-sklad[i];
+            operacje[ile].sem_flg = 0;
+            ile++;
+        }
+    }
+    
+    //wszystkie operacje naraz -brak 1 skladnika = nie bierze nic
+    if (semop(id_semaforow, operacje, ile) == -1) {
+        if (errno == EINTR) {
+            return -1;
+        }
+        blad_krytyczny("semop skladniki");
+    }
+    return 0;
+}

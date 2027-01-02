@@ -16,4 +16,8 @@ void przyjmij_dostawe(Pamiec *pamiec, int zrodlo);
 //zapisuje w logu koncowy stan magazynu
 void loguj_stan(const Pamiec *pamiec);
 
+//zdejmuje ze stanu skladniki zamowionego dania 
+//wczesniej trzeba je zarezerwowac fun. opusc_skladniki
+void wydaj_skladniki(Pamiec *pamiec, const Zamowienie *zamowienie);
+
 #endif
